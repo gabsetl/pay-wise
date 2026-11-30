@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#003087">
+  <title>PayWise | Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#"><span class="brand-mark">p</span><span>PayWise</span></span></a>
+    <div class="sidebar-label">MENU PRINCIPAL</div>
+    <nav class="nav flex-column">
+      <a class="nav-link active" href="#overview"><span>▦</span> Visão geral</a>
+      <a class="nav-link" href="#transactions"><span>⇄</span> Lançamentos</a>
+      <a class="nav-link" href="#benefits"><span>▣</span> Benefícios</a>
+      <a class="nav-link" href="#accounts"><span>◫</span> Contas e investimentos</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="privacy-note"><span class="privacy-lock" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 14v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><div><strong>Seus dados são locais e estão seguros</strong><small>Armazenados neste navegador.</small></div></div>
+      <button class="btn btn-outline-light btn-sm w-100" id="exportBtn">↓ Exportar backup</button>
+      <label class="btn btn-outline-light btn-sm w-100 mb-0" for="importFile">↑ Importar backup</label>
+      <input class="d-none" type="file" id="importFile" accept="application/json">
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button class="btn menu-toggle d-lg-none" id="menuToggle" aria-label="Abrir menu">☰</button>
+      <div><div class="eyebrow">SEU DINHEIRO, SOB SEU CONTROLE</div><h1>Visão geral</h1></div>
+      <div class="topbar-actions">
+        <label for="monthInput" class="month-label">Mês de referência</label>
+        <input type="month" class="form-control month-input" id="monthInput">
+      </div>
+    </header>
+
+    <section id="overview" class="content-section">
+      <div class="welcome-row">
+        <div><h2>Olá! 👋</h2><p>Acompanhe sua vida financeira e planeje os próximos passos.</p></div>
+        <span class="month-chip" id="monthLabel">—</span>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-6">
+          <div class="hero-card">
+            <div class="hero-top"><span>Saldo projetado do mês</span><span class="hero-icon">↗</span></div>
+            <div class="hero-value" id="projectedBalance">R$ 0,00</div>
+            <div class="hero-foot">Saldo inicial + receitas em dinheiro − despesas previstas</div>
+            <div class="hero-divider"></div>
+            <div class="hero-stats">
+              <div><small>Receitas previstas</small><strong id="incomeTotal">R$ 0,00</strong></div>
+              <div><small>Despesas previstas</small><strong id="expenseTotal">R$ 0,00</strong></div>
+              <div><small>Saldo inicial em contas</small><strong id="cashBalance">R$ 0,00</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="metric-card h-100"><div class="metric-heading">Patrimônio líquido estimado <span>◈</span></div><div class="metric-value" id="netWorth">R$ 0,00</div><p>Contas + investimentos + FGTS + benefícios − despesas do mês</p><div class="metric-tag">Inclui benefícios</div></div>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+          <div class="metric-card h-100"><div class="metric-heading">Benefícios do mês <span>▣</span></div><div class="metric-value" id="benefitTotal">R$ 0,00</div><p>VA, VR e outros benefícios cadastrados</p><div class="metric-tag">Separados do saldo bancário</div></div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-xl-7">
+          <div class="panel h-100">
+            <div class="panel-heading"><div><h3>Fluxo financeiro</h3><p>Receitas e despesas do mês selecionado</p></div><span class="panel-badge">MENSAL</span></div>
+            <div class="chart-wrap"><canvas id="flowChart" aria-label="Gráfico de receitas e despesas"></canvas></div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-5">
+          <div class="panel h-100">
+            <div class="panel-heading"><div><h3>Despesas por categoria</h3><p>Distribuição dos gastos previstos</p></div></div>
+            <div class="chart-wrap chart-doughnut"><canvas id="categoryChart" aria-label="Gráfico de despesas por categoria"></canvas></div>
+            <div id="categoryLegend" class="category-legend"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="transactions" class="content-section">
+      <div class="section-heading"><div><h2>Lançamentos</h2><p>Cadastre receitas e despesas para montar suas projeções.</p></div></div>
+      <div class="row g-3">
+        <div class="col-12 col-xl-5">
+          <div class="panel">
+            <div class="panel-heading"><div><h3>Novo lançamento</h3><p>O lançamento será associado ao mês selecionado.</p></div></div>
+            <form id="transactionForm" class="form-grid">
+              <div class="field"><label for="typeInput">Tipo</label><select class="form-select" id="typeInput"><option value="income">Receita</option><option value="expense">Despesa</option></select></div>
+              <div class="field"><label for="descriptionInput">Descrição</label><input class="form-control" id="descriptionInput" placeholder="Ex.: Salário, aluguel..." required maxlength="70"></div>
+              <div class="field"><label for="amountInput">Valor (R$)</label><input class="form-control" id="amountInput" type="number" min="0.01" step="0.01" placeholder="0,00" required></div>
+              <div class="field"><label for="categoryInput">Categoria</label><select class="form-select" id="categoryInput"><option>Salário</option><option>Renda extra</option><option>Moradia</option><option>Alimentação</option><option>Transporte</option><option>Assinaturas</option><option>Compras</option><option>Contas</option><option>Saúde</option><option>Lazer</option><option>Outros</option></select></div>
+              <div class="field full"><div class="form-check"><input class="form-check-input" type="checkbox" id="recurringInput"><label class="form-check-label" for="recurringInput">Repetir nos próximos meses</label></div></div>
+              <div class="field full"><button class="btn btn-primary w-100" type="submit">Adicionar lançamento <span>＋</span></button></div>
+            </form>
+          </div>
+        </div>
+        <div class="col-12 col-xl-7">
+          <div class="panel">
+            <div class="panel-heading"><div><h3>Movimentações do mês</h3><p id="transactionCount">Nenhum lançamento</p></div></div>
+            <div class="table-responsive"><table class="table align-middle transaction-table"><thead><tr><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead><tbody id="transactionList"></tbody></table></div>
+            <div class="empty-state d-none" id="emptyTransactions">Nenhum lançamento neste mês. Adicione uma receita ou despesa ao lado.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" class="content-section">
+      <div class="section-heading"><div><h2>Benefícios</h2><p>Controle VA, VR e outros benefícios sem misturá-los ao dinheiro em conta.</p></div></div>
+      <div class="row g-3">
+        <div class="col-12 col-xl-5">
+          <div class="panel">
+            <div class="panel-heading"><div><h3>Cadastrar benefício</h3><p>Informe a operadora e o valor mensal.</p></div></div>
+            <form id="benefitForm" class="form-grid">
+              <div class="field"><label for="providerInput">Operadora</label><select class="form-select" id="providerInput"><option>Alelo</option><option>Ticket</option><option>Flash</option><option>Pluxee</option><option>Caju</option><option>Outra</option></select></div>
+              <div class="field"><label for="benefitTypeInput">Tipo</label><select class="form-select" id="benefitTypeInput"><option value="VA">Vale-alimentação (VA)</option><option value="VR">Vale-refeição (VR)</option><option value="Outro">Outro</option></select></div>
+              <div class="field full"><label for="benefitAmountInput">Valor mensal (R$)</label><input class="form-control" id="benefitAmountInput" type="number" min="0.01" step="0.01" required placeholder="0,00"></div>
+              <div class="field full"><button class="btn btn-primary w-100" type="submit">Salvar benefício <span>＋</span></button></div>
+            </form>
+          </div>
+        </div>
+        <div class="col-12 col-xl-7"><div class="panel"><div class="panel-heading"><div><h3>Seus benefícios</h3><p>Valores considerados no mês selecionado.</p></div></div><div id="benefitList" class="benefit-list"></div></div></div>
+      </div>
+    </section>
+
+    <section id="accounts" class="content-section">
+      <div class="section-heading"><div><h2>Contas e patrimônio</h2><p>Contas bancárias, investimentos e FGTS em grupos separados.</p></div></div>
+      <div class="row g-3">
+        <div class="col-12 col-xl-4"><div class="panel h-100"><div class="panel-heading"><div><h3>Contas bancárias</h3><p>Dinheiro disponível</p></div><span class="mini-total" id="accountsTotal">R$ 0,00</span></div><div id="accountList"></div><form id="accountForm" class="inline-add"><input class="form-control" id="accountName" placeholder="Banco" required><input class="form-control" id="accountValue" type="number" step="0.01" min="0" placeholder="Saldo" required><button class="btn btn-primary" aria-label="Adicionar conta">＋</button></form></div></div>
+        <div class="col-12 col-xl-4"><div class="panel h-100"><div class="panel-heading"><div><h3>Investimentos</h3><p>Aplicações financeiras</p></div><span class="mini-total" id="investmentsTotal">R$ 0,00</span></div><div id="investmentList"></div><form id="investmentForm" class="inline-add"><input class="form-control" id="investmentName" placeholder="Instituição" required><input class="form-control" id="investmentValue" type="number" step="0.01" min="0" placeholder="Valor" required><button class="btn btn-primary" aria-label="Adicionar investimento">＋</button></form></div></div>
+        <div class="col-12 col-xl-4"><div class="panel h-100"><div class="panel-heading"><div><h3>FGTS</h3><p>Patrimônio separado</p></div><span class="fgts-icon">▤</span></div><div class="fgts-value" id="fgtsValue">R$ 0,00</div><label class="form-label mt-3" for="fgtsInput">Atualizar saldo</label><div class="input-group"><span class="input-group-text">R$</span><input class="form-control" type="number" id="fgtsInput" min="0" step="0.01"><button class="btn btn-primary" id="saveFgts" type="button">Salvar</button></div><p class="helper-text mt-2">O FGTS compõe o patrimônio, mas não entra no saldo disponível para despesas.</p></div></div>
+      </div>
+      <div class="disclaimer mt-3">Projeto iniciado sem dados financeiros. Cadastre seus saldos, investimentos, benefícios e lançamentos para começar a acompanhar suas finanças.</div>
+    </section>
+    <footer>PayWise<span>•</span> Seus dados ficam neste navegador. Esta aplicação não é um serviço bancário.</footer>
+  </main>
+</div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="appToast" class="toast text-bg-dark border-0" role="status"><div class="d-flex"><div class="toast-body" id="toastMessage">Salvo.</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/dashboard.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
